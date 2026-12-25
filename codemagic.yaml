@@ -1,8 +1,9 @@
+
 workflows:
   tabsms-android:
     name: TabSMS Modern Android APK
     max_build_duration: 60
-    instance_type: linux_x2
+    instance_type: linux
 
     environment:
       java: 17
@@ -13,7 +14,7 @@ workflows:
       - name: Configure Android SDK
         script: |
           echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
-          yes | sdkmanager --licenses >/dev/null || true
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platforms;android-33" "build-tools;33.0.2"
 
       - name: Install Gradle
@@ -21,17 +22,29 @@ workflows:
           curl --fail --location --retry 3 \
             "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" \
             --output "$HOME/gradle-${GRADLE_VERSION}-bin.zip"
+
           unzip -q "$HOME/gradle-${GRADLE_VERSION}-bin.zip" -d "$HOME"
+
           "$HOME/gradle-${GRADLE_VERSION}/bin/gradle" --version
 
       - name: Build debug APK
         script: |
-          "$HOME/gradle-${GRADLE_VERSION}/bin/gradle" --no-daemon --stacktrace clean assembleDebug
+          "$HOME/gradle-${GRADLE_VERSION}/bin/gradle" \
+            --no-daemon \
+            --stacktrace \
+            clean assembleDebug
 
       - name: Verify APK
         script: |
-          test -f app/build/outputs/apk/debug/app-debug.apk
-          ls -lh app/build/outputs/apk/debug/app-debug.apk
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK was not generated!"
+            exit 1
+          fi
+
+          echo "APK successfully generated:"
+          ls -lh "$APK"
 
     artifacts:
       - app/build/outputs/apk/debug/*.apk
