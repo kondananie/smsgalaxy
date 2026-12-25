@@ -1,22 +1,16 @@
-
-workflows:
-  tabsms-android:
-    name: TabSMS Android APK
-    max_build_duration: 60
-    instance_type: linux_x2
-
-    environment:
-      java: 17
-
-    scripts:
-      - name: Check project files
-        script: |
-          ls -la
-          ls -la app
-
-      - name: Build Android debug APK
-        script: |
-          gradle clean assembleDebug
-
-    artifacts:
-      - app/build/outputs/apk/debug/*.apk
+TabSMS/
+├── codemagic.yaml
+├── gradlew
+├── gradlew.bat
+├── settings.gradle
+├── build.gradle
+├── gradle.properties
+├── gradle/
+│   └── wrapper/
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties
+└── app/
+    ├── build.gradle
+    └── src/
+        └── main/
+            └── AndroidManifest.xml
