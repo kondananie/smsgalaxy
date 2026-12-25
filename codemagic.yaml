@@ -13,13 +13,14 @@ workflows:
       - name: Configure Android SDK
         script: |
           echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
+          export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platforms;android-33" "build-tools;33.0.2"
 
       - name: Install Gradle
         script: |
           curl --fail --location --retry 3 \
-            "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" \
+            "https://gradle.org{GRADLE_VERSION}-bin.zip" \
             --output "$HOME/gradle-${GRADLE_VERSION}-bin.zip"
 
           unzip -q "$HOME/gradle-${GRADLE_VERSION}-bin.zip" -d "$HOME"
