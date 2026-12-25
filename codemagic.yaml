@@ -1,22 +1,22 @@
 workflows:
   tabsms-android:
-    name: Tab SMS - Android APK
+    name: TabSMS Modern Android APK
     max_build_duration: 60
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
 
     environment:
       java: 17
       vars:
-        APP_ID: "com.example.tabsms"
         GRADLE_VERSION: "7.5.1"
 
     scripts:
       - name: Configure Android SDK
         script: |
-          echo "Android SDK: $ANDROID_SDK_ROOT"
           echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-33" "build-tools;33.0.2"
 
-      - name: Install compatible Gradle
+      - name: Install Gradle
         script: |
           curl --fail --location --retry 3 \
             "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" \
@@ -26,15 +26,12 @@ workflows:
 
       - name: Build debug APK
         script: |
-          "$HOME/gradle-${GRADLE_VERSION}/bin/gradle" \
-            --no-daemon --stacktrace clean assembleDebug
+          "$HOME/gradle-${GRADLE_VERSION}/bin/gradle" --no-daemon --stacktrace clean assembleDebug
 
-      - name: Verify APK output
+      - name: Verify APK
         script: |
-          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK_PATH"
-          ls -lh "$APK_PATH"
+          test -f app/build/outputs/apk/debug/app-debug.apk
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
 
     artifacts:
       - app/build/outputs/apk/debug/*.apk
-      - app/build/outputs/mapping/**/mapping.txt
